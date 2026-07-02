@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Magesh AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#120B22;
+    --surface:#1C1333;
+    --surface-2:#241A40;
+    --line:#3A2A5C;
+    --text:#F6F2FF;
+    --muted:#A99CD1;
+    --amber:#FF4FD8;
+    --teal:#33D9FF;
+    --danger:#FF6B6B;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(1200px 600px at 15% -10%, rgba(255,79,216,0.14), transparent 60%),
+      radial-gradient(900px 500px at 100% 0%, rgba(51,217,255,0.12), transparent 55%),
+      radial-gradient(800px 500px at 50% 110%, rgba(124,77,255,0.14), transparent 60%),
+      var(--bg);
+    color:var(--text);
+    font-family:'Inter', sans-serif;
+    display:flex;
+    flex-direction:column;
+    min-height:100vh;
+  }
+  /* Header */
+  header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:18px 24px;
+    border-bottom:1px solid var(--line);
+    backdrop-filter:blur(6px);
+    position:sticky;
+    top:0;
+    background:rgba(11,16,32,0.85);
+    z-index:10;
+  }
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+  .brand-mark{
+    width:34px;height:34px;border-radius:9px;
+    background:linear-gradient(135deg, var(--amber), var(--teal));
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:700;
+    color:#0B1020;
+    font-size:16px;
+  }
+  .brand-name{
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:700;
+    font-size:19px;
+    letter-spacing:0.2px;
+  }
+  .status-row{
+    display:flex;
+    align-items:center;
+    gap:7px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:11.5px;
+    color:var(--muted);
+    margin-top:1px;
+  }
+  .pulse-dot{
+    width:7px;height:7px;border-radius:50%;
+    background:var(--teal);
+    box-shadow:0 0 0 0 rgba(51,217,255,0.6);
+    animation:pulse 2s infinite;
+  }
+  @keyframes pulse{
+    0%{box-shadow:0 0 0 0 rgba(51,217,255,0.55);}
+    70%{box-shadow:0 0 0 8px rgba(51,217,255,0);}
+    100%{box-shadow:0 0 0 0 rgba(51,217,255,0);}
+  }
+  .header-right{
+    display:flex; gap:10px; align-items:center;
+  }
+  .icon-btn{
+    background:var(--surface);
+    border:1px solid var(--line);
+    color:var(--muted);
+    border-radius:9px;
+    padding:8px 12px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    cursor:pointer;
+    transition:all .15s ease;
+  }
+  .icon-btn:hover{
+    color:var(--text);
+    border-color:var(--amber);
+  }
+
+  /* Chat area */
+  main{
+    flex:1;
+    display:flex;
+    justify-content:center;
+    overflow-y:auto;
+  }
+  .chat-wrap{
+    width:100%;
+    max-width:760px;
+    padding:28px 20px 140px 20px;
+    display:flex;
+    flex-direction:column;
+    gap:16px;
+  }
+  .empty-state{
+    margin-top:12vh;
+    text-align:center;
+    color:var(--muted);
+  }
+  .empty-state h1{
+    font-family:'Space Grotesk', sans-serif;
+    font-size:26px;
+    color:var(--text);
+    margin-bottom:8px;
+  }
+  .empty-state p{
+    font-size:14px;
+    line-height:1.5;
+    max-width:420px;
+    margin:0 auto;
+  }
+  .suggestions{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    justify-content:center;
+    margin-top:22px;
+  }
+  .chip{
+    border:1px solid var(--line);
+    background:var(--surface);
+    color:var(--text);
+    padding:9px 14px;
+    border-radius:999px;
+    font-size:12.5px;
+    cursor:pointer;
+    transition:all .15s ease;
+  }
+  .chip:hover{border-color:var(--teal); color:var(--teal);}
+
+  .msg{
+    display:flex;
+    gap:12px;
+    align-items:flex-start;
+    animation:rise .25s ease;
+  }
+  @keyframes rise{
+    from{opacity:0; transform:translateY(6px);}
+    to{opacity:1; transform:translateY(0);}
+  }
+  .msg.user{ flex-direction:row-reverse; }
+  .avatar{
+    flex:0 0 auto;
+    width:28px;height:28px;border-radius:8px;
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Space Grotesk',sans-serif;
+    font-size:12px;
+    font-weight:700;
+  }
+  .msg.assistant .avatar{
+    background:linear-gradient(135deg, var(--amber), var(--teal));
+    color:#0B1020;
+  }
+  .msg.user .avatar{
+    background:var(--surface-2);
+    border:1px solid var(--line);
+    color:var(--muted);
+  }
+  .bubble{
+    max-width:78%;
+    padding:12px 15px;
+    line-height:1.55;
+    font-size:14.5px;
+    white-space:pre-wrap;
+    word-wrap:break-word;
+  }
+  .msg.assistant .bubble{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:4px var(--radius) var(--radius) var(--radius);
+  }
+  .msg.user .bubble{
+    background:linear-gradient(135deg, rgba(255,79,216,0.18), rgba(51,217,255,0.12));
+    border:1px solid rgba(255,79,216,0.3);
+    border-radius:var(--radius) 4px var(--radius) var(--radius);
+  }
+  .bubble.error{
+    border-color:rgba(255,107,107,0.4);
+    color:#ffb3b3;
+  }
+  .meta-time{
+    font-family:'JetBrains Mono', monospace;
+    font-size:10px;
+    color:var(--muted);
+    margin-top:4px;
+  }
+
+  /* thinking indicator - signature element: waveform pulse */
+  .waveform{
+    display:flex;
+    align-items:center;
+    gap:3px;
+    height:16px;
+    padding:2px 2px;
+  }
+  .waveform span{
+    width:3px;
+    height:6px;
+    background:var(--teal);
+    border-radius:2px;
+    animation:wave 1s ease-in-out infinite;
+  }
+  .waveform span:nth-child(1){animation-delay:0s;}
+  .waveform span:nth-child(2){animation-delay:0.12s;}
+  .waveform span:nth-child(3){animation-delay:0.24s;}
+  .waveform span:nth-child(4){animation-delay:0.36s;}
+  .waveform span:nth-child(5){animation-delay:0.48s;}
+  @keyframes wave{
+    0%,100%{height:6px; opacity:.5;}
+    50%{height:16px; opacity:1;}
+  }
+
+  /* Input dock */
+  .dock{
+    position:fixed;
+    bottom:0; left:0; right:0;
+    display:flex;
+    justify-content:center;
+    padding:16px 20px 20px 20px;
+    background:linear-gradient(to top, var(--bg) 60%, transparent);
+  }
+  .dock-inner{
+    width:100%;
+    max-width:760px;
+    display:flex;
+    align-items:flex-end;
+    gap:10px;
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:10px 10px 10px 16px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.35);
+  }
+  .dock-inner:focus-within{
+    border-color:var(--amber);
+  }
+  textarea{
+    flex:1;
+    resize:none;
+    background:transparent;
+    border:none;
+    outline:none;
+    color:var(--text);
+    font-family:'Inter', sans-serif;
+    font-size:14.5px;
+    line-height:1.5;
+    max-height:160px;
+    padding:8px 0;
+  }
+  textarea::placeholder{ color:var(--muted); }
+  .send-btn{
+    flex:0 0 auto;
+    width:38px;height:38px;
+    border-radius:10px;
+    border:none;
+    background:linear-gradient(135deg, var(--amber), var(--teal));
+    color:#0B1020;
+    cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    transition:transform .12s ease, opacity .12s ease;
+  }
+  .send-btn:hover{ transform:translateY(-1px); }
+  .send-btn:disabled{ opacity:.4; cursor:not-allowed; transform:none; }
+  .hint{
+    text-align:center;
+    font-family:'JetBrains Mono', monospace;
+    font-size:10.5px;
+    color:var(--muted);
+    margin-top:8px;
+  }
+
+  ::-webkit-scrollbar{ width:8px; }
+  ::-webkit-scrollbar-thumb{ background:var(--line); border-radius:8px; }
+
+  @media (prefers-reduced-motion: reduce){
+    .pulse-dot, .waveform span, .msg{ animation:none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-mark">M</div>
+    <div>
+      <div class="brand-name">Magesh AI</div>
+      <div class="status-row"><span class="pulse-dot"></span><span id="statusText">online · ready</span></div>
+    </div>
+  </div>
+  <div class="header-right">
+    <button class="icon-btn" id="clearBtn">Clear chat</button>
+  </div>
+</header>
+
+<main>
+  <div class="chat-wrap" id="chatWrap">
+    <div class="empty-state" id="emptyState">
+      <h1>Ask me anything</h1>
+      <p>Magesh AI answers fast, straight to the point, on any topic — general knowledge, code, writing, math, and more.</p>
+      <div class="suggestions">
+        <div class="chip" data-q="Explain quantum computing in simple terms">Explain quantum computing</div>
+        <div class="chip" data-q="Write a Python function to reverse a linked list">Reverse a linked list in Python</div>
+        <div class="chip" data-q="Give me 5 healthy breakfast ideas">Healthy breakfast ideas</div>
+        <div class="chip" data-q="What's the difference between TCP and UDP?">TCP vs UDP</div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div class="dock">
+  <div class="dock-inner">
+    <textarea id="input" rows="1" placeholder="Message Magesh AI..."></textarea>
+    <button class="send-btn" id="sendBtn" title="Send" aria-label="Send message">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M4 12L20 4L14 20L11 13L4 12Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" fill="currentColor"/>
+      </svg>
+    </button>
+  </div>
+</div>
+<div class="hint">Enter to send · Shift+Enter for a new line</div>
+
+<script>
+  const chatWrap = document.getElementById('chatWrap');
+  const emptyState = document.getElementById('emptyState');
+  const input = document.getElementById('input');
+  const sendBtn = document.getElementById('sendBtn');
+  const clearBtn = document.getElementById('clearBtn');
+  const statusText = document.getElementById('statusText');
+
+  let history = [];
+  let isStreaming = false;
+
+  // auto-grow textarea
+  input.addEventListener('input', () => {
+    input.style.height = 'auto';
+    input.style.height = Math.min(input.scrollHeight, 160) + 'px';
+  });
+
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  });
+
+  sendBtn.addEventListener('click', sendMessage);
+
+  document.querySelectorAll('.chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      input.value = chip.dataset.q;
+      sendMessage();
+    });
+  });
+
+  clearBtn.addEventListener('click', () => {
+    history = [];
+    chatWrap.innerHTML = '';
+    chatWrap.appendChild(emptyState);
+    emptyState.style.display = 'block';
+  });
+
+  function scrollToBottom(){
+    window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+  }
+
+  function timeNow(){
+    return new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+  }
+
+  function addMessage(role, text){
+    if (emptyState.style.display !== 'none') emptyState.style.display = 'none';
+    const msg = document.createElement('div');
+    msg.className = 'msg ' + role;
+    const avatar = document.createElement('div');
+    avatar.className = 'avatar';
+    avatar.textContent = role === 'user' ? 'You' : 'M';
+    const col = document.createElement('div');
+    const bubble = document.createElement('div');
+    bubble.className = 'bubble';
+    bubble.textContent = text;
+    const time = document.createElement('div');
+    time.className = 'meta-time';
+    time.textContent = timeNow();
+    col.appendChild(bubble);
+    col.appendChild(time);
+    msg.appendChild(avatar);
+    msg.appendChild(col);
+    chatWrap.appendChild(msg);
+    scrollToBottom();
+    return bubble;
+  }
+
+  function addThinkingBubble(){
+    if (emptyState.style.display !== 'none') emptyState.style.display = 'none';
+    const msg = document.createElement('div');
+    msg.className = 'msg assistant';
+    msg.id = 'thinkingMsg';
+    const avatar = document.createElement('div');
+    avatar.className = 'avatar';
+    avatar.textContent = 'M';
+    const bubble = document.createElement('div');
+    bubble.className = 'bubble';
+    bubble.innerHTML = '<div class="waveform"><span></span><span></span><span></span><span></span><span></span></div>';
+    msg.appendChild(avatar);
+    msg.appendChild(bubble);
+    chatWrap.appendChild(msg);
+    scrollToBottom();
+    return { msg, bubble };
+  }
+
+  async function sendMessage(){
+    const text = input.value.trim();
+    if (!text || isStreaming) return;
+
+    addMessage('user', text);
+    history.push({ role: 'user', content: text });
+    input.value = '';
+    input.style.height = 'auto';
+
+    isStreaming = true;
+    sendBtn.disabled = true;
+    statusText.textContent = 'thinking...';
+
+    const { msg: thinkingMsg, bubble: thinkingBubble } = addThinkingBubble();
+    let fullText = '';
+    let startedText = false;
+
+    try {
+      const response = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-6',
+          max_tokens: 1000,
+          system: 'You are Magesh AI, a fast, friendly, and accurate assistant. Give clear, direct, correct answers. Keep responses concise unless the user asks for depth.',
+          messages: history,
+          stream: true
+        })
+      });
+
+      if (!response.ok || !response.body) {
+        throw new Error('Request failed with status ' + response.status);
+      }
+
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split('\n');
+        buffer = lines.pop();
+
+        for (const line of lines) {
+          if (!line.startsWith('data:')) continue;
+          const payload = line.slice(5).trim();
+          if (!payload) continue;
+          try {
+            const evt = JSON.parse(payload);
+            if (evt.type === 'content_block_delta' && evt.delta && evt.delta.text) {
+              if (!startedText) {
+                thinkingBubble.innerHTML = '';
+                startedText = true;
+              }
+              fullText += evt.delta.text;
+              thinkingBubble.textContent = fullText;
+              scrollToBottom();
+            }
+          } catch (e) { /* ignore partial JSON */ }
+        }
+      }
+
+      if (!fullText) fullText = "I couldn't generate a response — please try again.";
+      thinkingBubble.textContent = fullText;
+      const time = document.createElement('div');
+      time.className = 'meta-time';
+      time.textContent = timeNow();
+      thinkingMsg.lastChild.after ? null : null;
+      thinkingMsg.appendChild(time);
+
+      history.push({ role: 'assistant', content: fullText });
+      statusText.textContent = 'online · ready';
+    } catch (err) {
+      thinkingBubble.classList.add('error');
+      thinkingBubble.textContent = 'Something went wrong: ' + err.message + '. Please try again.';
+      statusText.textContent = 'error — retry';
+    } finally {
+      isStreaming = false;
+      sendBtn.disabled = false;
+      scrollToBottom();
+    }
+  }
+</script>
+
+</body>
+</html>
